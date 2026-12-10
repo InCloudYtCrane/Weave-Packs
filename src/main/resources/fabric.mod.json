@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "weavepacks",
+	"version": "${version}",
+	"name": "Weave Packs",
+	"description": "在原版资源包选择界面上提供排序增强、多选、配置档保存切换与本地备份还原的 Fabric 模组。纯客户端，服务器不需要安装。",
+	"authors": [
+		"Ataraxia"
+	],
+	"license": "LGPL-3.0-only",
+	"icon": "assets/weavepacks/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"cn.ataraxia.weavepacks.client.WeavePacksClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "weavepacks.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
