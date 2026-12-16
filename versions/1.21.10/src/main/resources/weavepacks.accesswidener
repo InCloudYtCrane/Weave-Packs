@@ -1,0 +1,5 @@
+accessWidener	v2	named
+
+# 1.21.10 与 1.21.11 一样：AbstractSelectionList.Entry 是 protected，
+# 而注入点需要显式写出这个类型，所以用 access widener 放开。
+accessible	class	net/minecraft/client/gui/components/AbstractSelectionList$Entry

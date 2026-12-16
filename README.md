@@ -2,7 +2,7 @@
 
 一份源码树，同时构建多个 Minecraft 版本的 Weave Packs。每个版本产出自己的 jar。
 
-当前支持：**1.20.1 / 1.21.1 / 1.21.4 / 1.21.11 / 26.1.2 / 26.2 / 26.4**（Fabric）
+当前支持：**1.20.1 / 1.21.1 / 1.21.4 / 1.21.10 / 1.21.11 / 26.1.2 / 26.2 / 26.3 / 26.4**（Fabric）
 
 ## 构建
 
@@ -18,7 +18,7 @@
 ## 目录
 
 ```
-src/                         共享源码（51 个文件：core 全部、测试、assets、以及 14 个客户端文件）
+src/                         共享源码（49 个文件：core 全部、测试、assets、以及 14 个客户端文件）
 versions/<mc>/               每个版本一个子工程
   build.gradle               由模板生成，版本间差异只在 plugin/java 版本等少数行
   gradle.properties          minecraft / loader / loom / fabric-api 版本
@@ -29,8 +29,8 @@ versions/<mc>/               每个版本一个子工程
 `versions/<mc>/src/`，构建时用 Sync 任务把 `src/` 和 `versions/<mc>/src/` 叠加到
 `build/generated/overlaid`，再交给 Loom。
 
-- 共享：49 个源文件（core 32 个 + 测试 + 14 个客户端文件 + assets）
-- 覆盖：每个版本 13–18 个文件（12 个渲染层文件 + 各版本独有的 mixin / 访问拓宽器 / 元数据）
+- 共享：49 个文件（46 个 Java 源文件 + 3 个资源/许可文件）
+- 覆盖：每个版本 13–18 个文件（约 12 个渲染层文件 + 各版本独有的 mixin / 访问拓宽器 / 元数据）
 
 ## 新增一个版本
 
@@ -51,4 +51,4 @@ Fabric 编译期把类/方法重映射成 intermediary（`class_xxxx.method_xxxx
 ## 版本历史
 
 每个单版本分支（`1.20.1Fabric`、`1.21.11Fabric` 等）保留原样；
-移植逐条记录见 `FABRIC-PORTING-NOTES.md`。本分支合并所有版本的源码，并新增 26.1.2。
+移植逐条记录见 `FABRIC-PORTING-NOTES.md`。本分支合并所有版本的源码，并在合并后新增 26.1.2、26.3、1.21.10。
