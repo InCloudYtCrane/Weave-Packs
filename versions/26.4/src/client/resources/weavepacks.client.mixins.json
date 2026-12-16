@@ -1,0 +1,25 @@
+{
+	"required": true,
+	"package": "cn.ataraxia.weavepacks.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AbstractContainerWidgetMixin",
+		"AbstractSelectionListAccessor",
+		"AbstractSelectionListMixin",
+		"PackEntryAccessor",
+		"PackEntryMixin",
+		"PackListSpritesAccessor",
+		"PackSelectionModelAccessor",
+		"PackSelectionScreenAccessor",
+		"PackSelectionScreenInvoker",
+		"PackSelectionScreenMixin",
+		"ScreenWidgetsAccessor",
+		"TransferableSelectionListMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

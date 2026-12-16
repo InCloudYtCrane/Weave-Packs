@@ -1,0 +1,157 @@
+package cn.ataraxia.weavepacks.client.profile;
+
+import cn.ataraxia.weavepacks.client.mixin.PackSelectionScreenAccessor;
+import cn.ataraxia.weavepacks.core.profile.Profile;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class SaveProfileScreen extends Screen {
+
+	private static final int PANEL_WIDTH = 300;
+	private static final int PANEL_HEIGHT = 132;
+
+	private static final int PANEL_COLOR = 0xF00E0E12;
+	private static final int BORDER_COLOR = 0xFF6E6E6E;
+	private static final int COLOR_TITLE = 0xFFFFFFFF;
+	private static final int COLOR_WARN = 0xFFFFD166;
+	private static final int COLOR_ERROR = 0xFFFF7B72;
+
+	private final PackSelectionScreen packScreen;
+	private final List<String> existing = new ArrayList<>();
+
+	private EditBox nameField;
+	private Component error = Component.empty();
+
+	public SaveProfileScreen(PackSelectionScreen packScreen) {
+		super(Component.translatable("weavepacks.profile.save_title"));
+		this.packScreen = packScreen;
+		try {
+			ProfileService.get().store().list().forEach(profile -> this.existing.add(profile.name()));
+		} catch (IOException e) {
+			this.error = Component.literal(String.valueOf(e.getMessage()));
+		}
+	}
+
+	@Override
+	protected void init() {
+		int x = weavepacks$panelX();
+		int y = weavepacks$panelY();
+
+		this.nameField = new EditBox(this.font, x + 18, y + 44, PANEL_WIDTH - 36, 20,
+				Component.translatable("weavepacks.profile.name_prompt"));
+		this.nameField.setMaxLength(Profile.MAX_NAME_LENGTH);
+		this.nameField.setHint(Component.translatable("weavepacks.profile.name_prompt"));
+		addRenderableWidget(this.nameField);
+
+		addRenderableWidget(Button.builder(Component.translatable("weavepacks.profile.save"), button -> save())
+				.bounds(x + 18, y + PANEL_HEIGHT - 42, 126, 20)
+				.build());
+		addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
+				.bounds(x + PANEL_WIDTH - 144, y + PANEL_HEIGHT - 42, 126, 20)
+				.build());
+
+		setInitialFocus(this.nameField);
+	}
+
+	@Override
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		super.extractBackground(graphics, mouseX, mouseY, a);
+
+		graphics.fill(0, 0, this.width, this.height, 0x99000000);
+
+		int x = weavepacks$panelX();
+		int y = weavepacks$panelY();
+		graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, PANEL_COLOR);
+		graphics.fill(x, y, x + PANEL_WIDTH, y + 1, BORDER_COLOR);
+		graphics.fill(x, y + PANEL_HEIGHT - 1, x + PANEL_WIDTH, y + PANEL_HEIGHT, BORDER_COLOR);
+		graphics.fill(x, y, x + 1, y + PANEL_HEIGHT, BORDER_COLOR);
+		graphics.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, BORDER_COLOR);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+		super.extractRenderState(graphics, mouseX, mouseY, a);
+
+		graphics.centeredText(this.font, this.title, this.width / 2, weavepacks$panelY() + 16, COLOR_TITLE);
+
+		Component note = weavepacks$note();
+		if (!note.getString().isEmpty()) {
+			graphics.centeredText(this.font, note, this.width / 2, weavepacks$panelY() + 70,
+					weavepacks$noteColor());
+		}
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (this.nameField != null && this.nameField.isFocused() && event.isConfirmation()) {
+			save();
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public void onClose() {
+		if (this.minecraft != null) {
+			this.minecraft.setScreen(this.packScreen);
+		}
+	}
+
+	private int weavepacks$panelX() {
+		return (this.width - PANEL_WIDTH) / 2;
+	}
+
+	private int weavepacks$panelY() {
+		return (this.height - PANEL_HEIGHT) / 2;
+	}
+
+	private Component weavepacks$note() {
+		if (!this.error.getString().isEmpty()) {
+			return this.error;
+		}
+		if (this.nameField == null) {
+			return Component.empty();
+		}
+		String name = this.nameField.getValue().trim();
+		if (!name.isEmpty() && this.existing.stream().anyMatch(existingName -> existingName.equalsIgnoreCase(name))) {
+			return Component.translatable("weavepacks.profile.overwrite_note");
+		}
+		return Component.empty();
+	}
+
+	private int weavepacks$noteColor() {
+		return this.error.getString().isEmpty() ? COLOR_WARN : COLOR_ERROR;
+	}
+
+	private void save() {
+		if (this.nameField == null) {
+			return;
+		}
+		String name = this.nameField.getValue().trim();
+		if (name.isEmpty()) {
+			this.error = Component.translatable("weavepacks.profile.name_required");
+			return;
+		}
+
+		try {
+			PackSelectionModel model = ((PackSelectionScreenAccessor) this.packScreen).weavepacks$screenModel();
+			ProfileService.CaptureResult result = ProfileService.get().capture(name, model);
+			ProfileService.get().store().save(result.profile());
+
+			onClose();
+		} catch (IOException | RuntimeException e) {
+			this.error = Component.literal(String.valueOf(e.getMessage()));
+		}
+	}
+}

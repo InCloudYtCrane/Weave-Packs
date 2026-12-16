@@ -1,0 +1,5 @@
+accessWidener	v2	named
+
+# 1.21.11 把 AbstractSelectionList.Entry 收紧成 protected，
+# 而 renderSelection / renderItem 的注入点需要显式写出这个类型。
+accessible	class	net/minecraft/client/gui/components/AbstractSelectionList$Entry
