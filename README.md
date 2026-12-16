@@ -2,7 +2,7 @@
 
 一份源码树，同时构建多个 Minecraft 版本的 Weave Packs。每个版本产出自己的 jar。
 
-当前支持：**1.20.1 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.10 / 1.21.11 / 26.1.2 / 26.2 / 26.3 / 26.4**（Fabric）
+当前支持：**1.19.2 / 1.20.1 / 1.21.1 / 1.21.4 / 1.21.8 / 1.21.10 / 1.21.11 / 26.1.2 / 26.2 / 26.3 / 26.4**（Fabric）
 
 ## 构建
 
@@ -30,7 +30,8 @@ versions/<mc>/               每个版本一个子工程
 `build/generated/overlaid`，再交给 Loom。
 
 - 共享：49 个文件（46 个 Java 源文件 + 3 个资源/许可文件）
-- 覆盖：每个版本 13–18 个文件（约 12 个渲染层文件 + 各版本独有的 mixin / 访问拓宽器 / 元数据）
+- 覆盖：每个版本 13–20 个文件（约 12 个渲染层文件 + 各版本独有的 mixin / 访问拓宽器 / 元数据）
+- 1.19.2 连 4 个共享文件也整体覆盖（`PackSelectionModelAccessor`、`ScreenWidgetsAccessor`、`PackToolbar`、`ProfileService`），因此它的 `overlaySources` 设置了 `duplicatesStrategy = INCLUDE`，让版本覆盖文件后写胜出；其它版本的覆盖文件与共享文件不重名，无需该设置
 
 ## 新增一个版本
 
@@ -51,4 +52,4 @@ Fabric 编译期把类/方法重映射成 intermediary（`class_xxxx.method_xxxx
 ## 版本历史
 
 每个单版本分支（`1.20.1Fabric`、`1.21.11Fabric` 等）保留原样；
-移植逐条记录见 `FABRIC-PORTING-NOTES.md`。本分支合并所有版本的源码，并在合并后新增 26.1.2、26.3、1.21.10、1.21.8。
+移植逐条记录见 `FABRIC-PORTING-NOTES.md`。本分支合并所有版本的源码，并在合并后新增 26.1.2、26.3、1.21.10、1.21.8，最后补上 1.19.2（PoseStack 时代）。
